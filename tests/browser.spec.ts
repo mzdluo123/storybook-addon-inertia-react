@@ -1,0 +1,102 @@
+import { test, expect, type Page } from '@playwright/test'
+async function open(page: Page, id: string) {
+  await page.goto('/iframe.html?viewMode=story&id=examples-' + id)
+  return page.frameLocator('iframe[data-inertia]')
+}
+test('partial pagination, search and isolated history', async ({ page }) => {
+  const f = await open(page, 'projects--list')
+  await f.getByText('Next').click()
+  await expect(f.getByText('Drift')).toBeVisible()
+  await f.getByLabel('Search projects').fill('atlas')
+  await f.getByRole('button', { name: 'Search' }).click()
+  await expect(f.getByText('Atlas')).toBeVisible()
+  await expect(f.getByText('Bloom')).toHaveCount(0)
+  expect(page.url()).toContain('iframe.html')
+  expect(page.frames()[1].url()).toContain('/projects?q=atlas')
+})
+test('link, validation, and successful navigation', async ({ page }) => {
+  const f = await open(page, 'projects--list')
+  await f.getByText('New project').click()
+  await f.getByText('Create project').click()
+  await expect(f.getByRole('alert')).toHaveText('Enter a project name.')
+  await f.getByLabel('Project name').fill('Northwind')
+  await f.getByText('Create project').click()
+  await expect(f.getByText('Northwind')).toBeVisible()
+  await expect(f.getByText('Project created.')).toBeVisible()
+  await page.reload()
+  await expect(f.getByText('Atlas')).toBeVisible()
+  await expect(f.getByText('Northwind')).toHaveCount(0)
+})
+test('JSON 422 and success', async ({ page }) => {
+  const f = await open(page, 'requests--json')
+  await f.getByRole('button', { name: 'Invite' }).click()
+  await expect(f.getByRole('alert')).toContainText('valid email')
+  await f.getByLabel('Email').fill('test@example.org')
+  await f.getByRole('button', { name: 'Invite' }).click()
+  await expect(f.getByText('Invitation sent.')).toBeVisible()
+})
+test('deferred', async ({ page }) => {
+  const f = await open(page, 'requests--deferred')
+  await expect(f.getByText('Loading insights…')).toBeVisible()
+  await expect(f.getByText('84%')).toBeVisible()
+})
+test('visible', async ({ page }) => {
+  const f = await open(page, 'requests--visible')
+  await f.getByText('Show credits').click()
+  await expect(f.getByText('Design lead · Mira Chen')).toBeVisible()
+})
+test('infinite scroll appends', async ({ page }) => {
+  const f = await open(page, 'requests--infinite')
+  await f.getByText('Load more').click()
+  await expect(f.getByText('Palette selected')).toBeVisible()
+  await f.getByText('Load more').click()
+  await expect(f.getByText('Campaign launched')).toBeVisible()
+  await expect(f.getByText('Brief approved')).toBeVisible()
+})
+test('poll and pause', async ({ page }) => {
+  const f = await open(page, 'requests--polling')
+  await expect(f.locator('main strong')).toHaveText('1')
+  await f.getByText('Pause').click()
+  await expect(f.getByText('Resume')).toBeVisible()
+})
+test('optimistic rollback', async ({ page }) => {
+  const f = await open(page, 'requests--optimistic')
+  await f.getByRole('checkbox').check()
+  await f.getByRole('button', { name: 'Pin' }).click()
+  await expect(f.getByRole('status')).toHaveText('Pinned')
+  await expect(f.getByRole('alert')).toContainText('Could not save')
+  await expect(f.getByRole('status')).toHaveText('Unpinned')
+})
+test('file upload and progress', async ({ page }) => {
+  const f = await open(page, 'advanced--upload')
+  await f
+    .getByLabel('Artwork', { exact: true })
+    .setInputFiles({
+      name: 'art.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('test'),
+    })
+  await f.getByRole('button', { name: 'Upload' }).click()
+  await expect(f.getByRole('progressbar')).toBeVisible()
+  await expect(f.getByRole('status')).toHaveText('Uploaded art.txt')
+})
+test('precognition', async ({ page }) => {
+  const f = await open(page, 'advanced--precognition')
+  const input = f.getByLabel('Studio handle')
+  await input.fill('atlas')
+  await input.blur()
+  await expect(f.getByRole('alert')).toHaveText('That handle is taken.')
+  await input.fill('orbit')
+  await input.blur()
+  await expect(f.getByRole('status')).toHaveText('Available')
+  await f.getByText('Save', { exact: true }).click()
+  await expect(f.getByRole('status')).toHaveText('Saved orbit')
+})
+test('client updates', async ({ page }) => {
+  const f = await open(page, 'advanced--client')
+  await f.getByRole('textbox', { name: 'Task' }).fill('Brief')
+  await f.getByText('Add task').click()
+  await expect(f.getByText('Brief')).toBeVisible()
+  await f.getByText('Complete').click()
+  await expect(f.getByText('Done')).toBeDisabled()
+})

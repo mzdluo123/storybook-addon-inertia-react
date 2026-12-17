@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": "." },
+  "include": ["src", "stories", "tests", ".storybook", "playwright.config.ts"]
+}

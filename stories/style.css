@@ -1,0 +1,199 @@
+.studio {
+  --ink: #162f31;
+  --muted: #526766;
+  --green: #006551;
+  --rule: #d7e0dd;
+  color-scheme: light;
+  font:
+    500 16px/1.5 system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: #fff;
+  width: min(100%, 600px);
+  margin: clamp(0px, 6vh, 64px) auto;
+  padding: clamp(16px, 5vw, 40px);
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  box-shadow: 0 12px 44px #173f3610;
+  overflow-wrap: anywhere;
+}
+.studio,
+.studio * {
+  box-sizing: border-box;
+}
+.studio .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+  color: var(--green);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 750;
+}
+.studio .brand::before {
+  content: '';
+  width: 28px;
+  height: 23px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--green) 0 7px,
+    transparent 7px 10px
+  );
+  transform: skewX(-18deg);
+  margin-left: 4px;
+}
+.studio h1 {
+  margin: 0;
+  font-size: clamp(26px, 6vw, 36px);
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+}
+.studio h1 + *,
+.studio form,
+.studio nav,
+.studio form > .line:last-child {
+  margin-top: 24px;
+}
+.studio .line {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+}
+.studio .line h1 + * {
+  margin: 0;
+}
+.studio button,
+.studio .primary,
+.studio input:not([type='checkbox']) {
+  appearance: none;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #9aaea9;
+  border-radius: 9px;
+  font:
+    600 14px/1.4 system-ui,
+    sans-serif;
+  padding: 11px 15px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.studio input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+  cursor: text;
+  font-weight: 400;
+}
+.studio a {
+  color: var(--green);
+}
+.studio button:enabled:hover {
+  background: #edf5f2;
+}
+.studio button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.studio .primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.studio .primary:hover,
+.studio button.primary:enabled:hover {
+  background: #00483a;
+}
+.studio :focus-visible {
+  outline: 3px solid #2d70df;
+  outline-offset: 3px;
+}
+.studio label {
+  display: block;
+  margin: 20px 0 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.studio [role='alert'] {
+  color: #a02a25;
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.studio [role='status'] {
+  color: var(--green);
+}
+.studio strong {
+  display: block;
+  font:
+    600 48px/1.2 system-ui,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.studio ol,
+.studio ul {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0;
+}
+.studio li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--rule);
+  padding: 16px 0;
+}
+.studio .mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 26px;
+  background: #d9efcf;
+}
+.studio li:nth-child(3n + 2) .mark {
+  background: #ffdbbc;
+}
+.studio li:nth-child(3n) .mark {
+  background: #dddafa;
+}
+.studio .name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 650;
+}
+.studio small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+}
+.studio progress {
+  width: 22%;
+  height: 12px;
+}
+.studio progress,
+.studio input {
+  accent-color: var(--green);
+}
+.studio .percent {
+  text-align: right;
+  width: 4ch;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  .studio .line {
+    flex-wrap: wrap;
+  }
+  .studio .line input:not([type='checkbox']) {
+    flex: 1 1 100px;
+  }
+  .studio progress {
+    display: none;
+  }
+  .studio nav button {
+    padding-inline: 8px;
+  }
+}
