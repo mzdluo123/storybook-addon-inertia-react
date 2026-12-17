@@ -22,6 +22,7 @@ Open the local URL printed by Storybook. In **Examples → Projects → List**, 
 | [Projects](stories/Projects.stories.tsx) | Search, paginate, prefetch a link, create a record and restore remembered input with Back |
 | [Requests](stories/Requests.stories.tsx) | JSON 422 errors, deferred props, polling, optimistic rollback, visibility and infinite scrolling |
 | [Advanced](stories/Advanced.stories.tsx) | Upload a file, validate on blur with Precognition, append and replace props |
+| [Editor](stories/Editor.stories.tsx) | Pass page metadata to the layout and submit a PATCH form through POST |
 | [Visits](stories/Visits.stories.tsx) | WhenMounted, instant visits, placeholder content and cached once props |
 | [Integration](stories/Integration.stories.tsx) | Change Controls, inspect Actions, cancel and retry a visit, see flash data |
 
@@ -30,7 +31,7 @@ Open the local URL printed by Storybook. In **Examples → Projects → List**, 
 Build a local package in this checkout with `npm ci && npm pack`. In an existing Storybook 11 React Vite project with React 19 and matching Inertia 3.11 packages, run:
 
 ```sh
-npm install -D msw@^3 /path/to/storybook-addon-inertia-react-0.1.0.tgz
+npm install -D msw@^3 /path/to/storybook-addon-inertia-react-0.1.1.tgz
 ```
 
 Add the package name to your existing `.storybook/main.ts`:
@@ -102,11 +103,11 @@ export const Editable = {
 | `handlers` | MSW request handlers or a factory. Keep mutable scenario data inside a factory for a fresh copy per mount. |
 | `deferred` | Object of deferred values. Supplies a default GET handler for the initial path. Explicit handlers take priority. Use page.deferredProps with your own handler for multiple groups. |
 | `delay` | Milliseconds before each request is handled. Use await inertia.delay(ms) for individual responses. |
-| `layout`, `title` | Passed to App as defaultLayout and titleCallback. |
+| `layout`, `title` | Passed to App as defaultLayout and titleCallback. The initial page inherits the static layout from the matching pages entry or the Storybook meta component. |
 
 ### Handler reference
 
-Use `inertia.get`, `post`, `put`, `patch`, `delete` or `any` with an MSW path and a resolver. For a Wayfinder result, use `inertia.route(update(id), resolver)`. Routes match the method and path. Inspect query parameters via `url.searchParams`. Resolvers receive `{ request, params, url, data }` and return a Response or a promise. JSON, multipart, URL-encoded bodies and repeated fields are supported. Form keys retain their spelling.
+Use `inertia.get`, `post`, `put`, `patch`, `delete` or `any` with an MSW path and a resolver. For a Wayfinder result, use `inertia.route(update(id), resolver)`. Routes match the method and path. For a POST from a generated form, the addon recognizes a PATCH, PUT or DELETE override in the `_method` field or query string. The body takes precedence. The resolver still receives the original POST request. Inspect query parameters via `url.searchParams`. Resolvers receive `{ request, params, url, data }` and return a Response or a promise. JSON, multipart, URL-encoded bodies and repeated fields are supported. Form keys retain their spelling.
 
 - `inertia.page(component, props, url?, options?)` returns a page envelope, honoring top-level partial selection, merge/reset, error bags, deferred and once metadata. Scroll merges target the paginated data field.
 - `inertia.success(props, options?)` merges props into the current page and clears errors. `inertia.errors(errors)` preserves the page and sends field errors.

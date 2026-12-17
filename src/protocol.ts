@@ -1,12 +1,5 @@
 import type { Page } from '@inertiajs/core'
-import {
-  delay,
-  http,
-  type HttpHandler,
-  type HttpRequestHandler,
-  type Path,
-  type PathParams,
-} from 'msw'
+import { delay, http, type HttpHandler, type Path, type PathParams } from 'msw'
 
 type Props = Record<string, unknown>
 type PageSource = () => { component: string; url: string; props: Props }
@@ -74,18 +67,43 @@ function contextual(render: Render) {
   return response
 }
 
-function handler(method: HttpRequestHandler) {
+// Wayfinder form helpers submit POST with a method override. Match the
+// effective verb without rewriting the original Request seen by resolvers.
+function effectiveMethod(request: Request, url: URL, data: unknown) {
+  if (request.method !== 'POST') return request.method
+  const override =
+    data && typeof data === 'object' && '_method' in data
+      ? data._method
+      : url.searchParams.get('_method')
+  return typeof override === 'string' && /^(patch|put|delete)$/i.test(override)
+    ? override.toUpperCase()
+    : request.method
+}
+
+function handler(method: WayfinderRoute['method'] | 'any') {
+  const match = method === 'get' || method === 'post' ? http[method] : http.all
+  const verb = method.toUpperCase()
   return <Data = Props>(
     path: Path,
     resolver: InertiaResolver<Data>,
   ): HttpHandler =>
-    method(path, async ({ request, params }) => {
+    match(path, async ({ request, params }) => {
+      if (
+        method !== 'any' &&
+        request.method !== 'POST' &&
+        request.method !== verb
+      )
+        return
+
       const url = new URL(request.url)
+      const data = await parse(request, url)
+      if (method !== 'any' && effectiveMethod(request, url, data) !== verb)
+        return
       const response = await resolver({
         request,
         params,
         url,
-        data: (await parse(request, url)) as Data,
+        data: data as Data,
       })
       return renderers.get(response)?.(request) ?? response
     })
@@ -238,17 +256,17 @@ function route<Data = Props>(
   { method, url }: WayfinderRoute,
   resolver: InertiaResolver<Data>,
 ) {
-  return handler(http[method])<Data>(url.split(/[?#]/)[0], resolver)
+  return handler(method)<Data>(url.split(/[?#]/)[0], resolver)
 }
 
 export const inertia = {
   route,
-  get: handler(http.get),
-  post: handler(http.post),
-  put: handler(http.put),
-  patch: handler(http.patch),
-  delete: handler(http.delete),
-  any: handler(http.all),
+  get: handler('get'),
+  post: handler('post'),
+  put: handler('put'),
+  patch: handler('patch'),
+  delete: handler('delete'),
+  any: handler('any'),
   page,
   errors,
   success: (props: Props = {}, options: PageOptions = {}) =>

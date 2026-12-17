@@ -1,6 +1,6 @@
 {
   "name": "storybook-addon-inertia-react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "license": "MIT",
   "description": "Run real Inertia React pages inside Storybook with isolated navigation and MSW scenarios.",

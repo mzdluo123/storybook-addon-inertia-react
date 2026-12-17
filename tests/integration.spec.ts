@@ -66,3 +66,17 @@ test('manager controls and actions bridge, remount on story switch', async ({
   await page.getByText('Lifecycle', { exact: true }).click()
   await expect(app.getByRole('heading')).toHaveText('Studio settings')
 })
+
+test('page layout callbacks and method-spoofed form updates survive validation', async ({
+  page,
+}) => {
+  await page.goto('/iframe.html?id=examples-editor--update&viewMode=story')
+  const app = page.frameLocator('iframe[data-inertia]')
+  await expect(app.getByRole('heading', { name: 'Edit draft 7' })).toBeVisible()
+  await app.getByRole('button', { name: 'Save draft' }).click()
+  await expect(app.getByRole('alert')).toHaveText('Add a subject.')
+  await app.getByLabel('Subject').fill('Launch')
+  await app.getByRole('button', { name: 'Save draft' }).click()
+  await expect(app.getByRole('status')).toHaveText('Saved Launch')
+  await expect(app.getByRole('heading', { name: 'Edit draft 7' })).toBeVisible()
+})

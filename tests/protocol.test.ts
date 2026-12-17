@@ -253,3 +253,32 @@ test('Wayfinder method and path match, with query available to the resolver', as
     undefined,
   )
 })
+
+test('POST method overrides select the matching write handler and preserve request data', async () => {
+  const handlers = (['post', 'patch', 'put', 'delete'] as const).map((method) =>
+    inertia[method]('/draft', ({ data, request }) =>
+      inertia.json({ method, value: data.value, wire: request.method }),
+    ),
+  )
+  for (const [query, body, expected] of [
+    ['?_method=PATCH', new URLSearchParams({ value: 'a' }), 'patch'],
+    [
+      '?_method=PATCH',
+      new URLSearchParams({ _method: 'put', value: 'a' }),
+      'put',
+    ],
+    ['', new URLSearchParams({ _method: 'DELETE', value: 'a' }), 'delete'],
+    ['?_method=GET', new URLSearchParams({ value: 'a' }), 'post'],
+  ] as const) {
+    const response = await getResponse(
+      handlers,
+      new Request(origin + '/draft' + query, { method: 'POST', body }),
+      { baseUrl: origin },
+    )
+    assert.deepEqual(await response?.json(), {
+      method: expected,
+      value: 'a',
+      wire: 'POST',
+    })
+  }
+})

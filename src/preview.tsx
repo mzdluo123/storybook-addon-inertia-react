@@ -8,6 +8,7 @@ import {
   useMemo,
   type ComponentType,
 } from 'react'
+import type { ResolvedComponent } from '@inertiajs/react'
 import type { Decorator } from '@storybook/react-vite'
 import { action } from 'storybook/actions'
 import { Runtime, type Scenario } from './runtime.js'
@@ -56,11 +57,23 @@ function StoryPage(props: Args) {
 }
 function Child({
   scenario,
+  component,
   Story,
 }: {
   scenario: Scenario
+  component?: ResolvedComponent
   Story: ComponentType<{ args: Args }>
 }) {
+  // Inertia reads layout metadata from the component it mounts. Storybook
+  // wraps the original page, so retain its layout on a stable per-story proxy.
+  const name = scenario.component ?? scenario.page?.component ?? 'Story'
+  const pageComponent: ResolvedComponent | undefined =
+    scenario.pages?.[name] ?? component
+  const layout = pageComponent?.layout
+  const Page = useMemo(
+    () => Object.assign((props: Args) => <StoryPage {...props} />, { layout }),
+    [layout],
+  )
   const frame = window.frameElement as Bridge
   const [args, setArgs] = useState(() => frame.inertiaArgs ?? {})
   const [ready, setReady] = useState(false)
@@ -93,7 +106,7 @@ function Child({
   }, [scenario, report])
   return ready ? (
     <RenderContext.Provider value={{ Story, args }}>
-      <Runtime scenario={scenario} report={report} Story={StoryPage} />
+      <Runtime scenario={scenario} report={report} Story={Page} />
     </RenderContext.Provider>
   ) : null
 }
@@ -103,7 +116,7 @@ export const decorators: Decorator[] = [
     const scenario = context.parameters.inertia as Scenario | undefined
     if (!scenario) return <Story />
     return isolated ? (
-      <Child scenario={scenario} Story={Story} />
+      <Child scenario={scenario} component={context.component} Story={Story} />
     ) : (
       <Shell key={context.id} id={context.id} args={context.args} />
     )
